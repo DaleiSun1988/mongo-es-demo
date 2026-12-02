@@ -22,6 +22,6 @@ public class MongoToEsIndexController {
 
   @PostMapping("/index/{collection}")
   public void index(@PathVariable String collection) {
-    log.info("collection = {}.", collection);
+    mongoToEsIndexService.index(collection);
   }
 }
