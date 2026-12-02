@@ -11,5 +11,8 @@ public class MongoToEsIndexService {
 
   public void index(String collection) {
     log.info("Starting MongoDB to Elasticsearch sync...");
+    clearOldIndex();
   }
+
+  private void clearOldIndex() {}
 }

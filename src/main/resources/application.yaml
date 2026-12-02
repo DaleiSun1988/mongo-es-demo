@@ -1,3 +1,7 @@
 spring:
   application:
     name: mongo-es-demo
+
+# Elasticsearch RestClient configuration
+es:
+  base-url: https://es.sundalei.tech
