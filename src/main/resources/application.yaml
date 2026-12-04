@@ -5,3 +5,5 @@ spring:
 # Elasticsearch RestClient configuration
 es:
   base-url: https://es.sundalei.tech
+  username: elastic
+  password: oarnud9I@test
