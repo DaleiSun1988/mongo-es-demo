@@ -3,6 +3,7 @@ package com.example.service;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -15,7 +16,7 @@ public class MongoToEsIndexService {
 
   private final RestClient restClient;
 
-  public MongoToEsIndexService(RestClient restClient) {
+  public MongoToEsIndexService(@Qualifier("esRestClient") RestClient restClient) {
     this.restClient = restClient;
   }
 
