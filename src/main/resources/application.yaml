@@ -4,6 +4,22 @@ spring:
 
 # Elasticsearch RestClient configuration
 es:
-  base-url: https://es.sundalei.tech
-  username: elastic
-  password: oarnud9I@test
+  base-url: ${ES_BASE_URL:https://localhost:9200}
+  username: ${ES_USERNAME:elastic}
+  password: ${ES_PASSWORD}
+
+---
+# Activated only when using a self-signed ES certificate
+spring:
+  config:
+    activate:
+      on-profile:
+      - self-signed
+  ssl:
+    bundle:
+      pem:
+        es-client:
+          truststore:
+            certificate: ${ES_SSL_CERT:file:./http_ca.crt}
+es:
+  ssl-bundle: es-client

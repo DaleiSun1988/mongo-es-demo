@@ -1,8 +1,8 @@
 package com.example.service;
 
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClient;
 public class MongoToEsIndexService {
 
   private static final Logger log = LoggerFactory.getLogger(MongoToEsIndexService.class);
+  private static final Pattern VALID_INDEX_NAME = Pattern.compile("^[a-z0-9][a-z0-9_-]{0,254}$");
 
   private final RestClient restClient;
 
@@ -19,23 +20,26 @@ public class MongoToEsIndexService {
   }
 
   public void index(String collection) {
-    log.info("Starting MongoDB to Elasticsearch sync...");
+    validateIndexName(collection);
+    log.info("Starting MongoDB to Elasticsearch sync for '{}'...", collection);
     clearOldIndex(collection);
+  }
+
+  private void validateIndexName(String collection) {
+    if (collection == null || !VALID_INDEX_NAME.matcher(collection).matches()) {
+      throw new IllegalArgumentException("Invalid index/collection name: " + collection);
+    }
   }
 
   private void clearOldIndex(String collection) {
     try {
-      ResponseEntity<Void> response =
-          restClient.head().uri("/" + collection).retrieve().toBodilessEntity();
-
-      if (response.getStatusCode().is2xxSuccessful()) {
-        restClient.delete().uri("/" + collection).retrieve().toBodilessEntity();
-        log.info("Old '{}' index deleted.");
-      }
+      restClient.delete().uri("/{index}", collection).retrieve().toBodilessEntity();
+      log.info("Old '{}' index deleted.", collection);
     } catch (HttpClientErrorException.NotFound e) {
       log.info("Index '{}' does not exist yet. Proceeding...", collection);
     } catch (Exception e) {
-      log.info("Failed to clear index '{}': {}", collection, e.getMessage());
+      log.error("Failed to clear index '{}'", collection, e);
+      throw e;
     }
   }
 }

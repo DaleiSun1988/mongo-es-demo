@@ -1,10 +1,9 @@
 package com.example.config;
 
-import java.util.Base64;
 import org.springframework.boot.restclient.autoconfigure.RestClientSsl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpHeaders;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
 @Configuration
@@ -18,16 +17,17 @@ public class RestClientConfig {
 
   @Bean
   RestClient esRestClient(RestClient.Builder restClientBuilder, RestClientSsl ssl) {
+    restClientBuilder.baseUrl(elasticConfig.baseUrl());
 
-    return restClientBuilder
-        .baseUrl(elasticConfig.baseUrl())
-        .defaultHeader(HttpHeaders.AUTHORIZATION, authHeader())
-        .build();
-  }
+    if (StringUtils.hasText(elasticConfig.username())) {
+      restClientBuilder.defaultHeaders(
+          headers -> headers.setBasicAuth(elasticConfig.username(), elasticConfig.password()));
+    }
 
-  private String authHeader() {
-    return "Basic "
-        + Base64.getEncoder()
-            .encodeToString((elasticConfig.username() + ":" + elasticConfig.password()).getBytes());
+    if (StringUtils.hasText(elasticConfig.sslBundle())) {
+      restClientBuilder.apply(ssl.fromBundle(elasticConfig.sslBundle()));
+    }
+
+    return restClientBuilder.build();
   }
 }
