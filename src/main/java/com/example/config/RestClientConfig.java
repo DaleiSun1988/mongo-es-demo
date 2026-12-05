@@ -19,7 +19,8 @@ public class RestClientConfig {
   RestClient esRestClient(RestClient.Builder restClientBuilder, RestClientSsl ssl) {
     restClientBuilder.baseUrl(elasticConfig.baseUrl());
 
-    if (StringUtils.hasText(elasticConfig.username())) {
+    if (StringUtils.hasText(elasticConfig.username())
+        && StringUtils.hasText(elasticConfig.password())) {
       restClientBuilder.defaultHeaders(
           headers -> headers.setBasicAuth(elasticConfig.username(), elasticConfig.password()));
     }

@@ -6,7 +6,7 @@ spring:
 es:
   base-url: ${ES_BASE_URL:https://localhost:9200}
   username: ${ES_USERNAME:elastic}
-  password: ${ES_PASSWORD}
+  password: ${ES_PASSWORD:}
 
 ---
 # Activated only when using a self-signed ES certificate
